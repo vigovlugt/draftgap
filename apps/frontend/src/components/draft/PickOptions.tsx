@@ -169,6 +169,12 @@ function PickOptionsItems(props: { team: Team; index: number }) {
                                             teamPicks()[props.index],
                                         ),
                                         role,
+                                        {
+                                            updateSelection: false,
+                                            resetFilters: false,
+                                            reportEvent: false,
+                                            updateView: false,
+                                        },
                                     )
                                 }
                             >

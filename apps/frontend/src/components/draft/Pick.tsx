@@ -74,6 +74,12 @@ export function Pick(props: Props) {
             props.index,
             getPickedChampionKey(pick()),
             role,
+            {
+                updateSelection: false,
+                resetFilters: false,
+                reportEvent: false,
+                updateView: false,
+            },
         );
     }
 
