@@ -5,6 +5,10 @@ import { useDraftFilters } from "../../contexts/DraftFiltersContext";
 import { useUser } from "../../contexts/UserContext";
 import { t } from "../../utils/i18n";
 
+export function focusSearch() {
+    document.getElementById("draftTableSearch")?.focus();
+}
+
 export function Search() {
     const { search, setSearch } = useDraftFilters();
     const { config, setConfig } = useUser();

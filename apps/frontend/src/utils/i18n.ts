@@ -25,6 +25,30 @@ const en = {
     ally: "Ally",
     opponent: "Opponent",
     pickNumber: "Pick {number}",
+    pickSlotLabel: "Pick {number}: {champion}",
+    bans: "Bans",
+    banNumber: "Ban {number}",
+    banNumberChampion: "Ban {number}: {champion}",
+    removeBan: "Remove ban",
+    roles: "Roles",
+    pickrate: "Pickrate",
+    banValue: "Ban value",
+    pickrateShort: "pick",
+    winrateShort: "WR",
+    banRolesTooltip:
+        "Roles in which banning this champion removes enemy winrate, main role first. The other columns are for the main role",
+    banPickrateTooltip:
+        "Chance the enemy picks this champion in this role, based on pickrate",
+    banWinrateTooltip:
+        "Enemy winrate with this champion compared to their expected winrate in this role",
+    banValueTooltip:
+        "Expected enemy winrate removed by banning this champion: how much better it does in this draft than their alternatives, weighted by how likely they pick it",
+    banExpectedWinrateRemoved: "Expected enemy winrate removed by role",
+    pickForTeam: "Pick for {team}",
+    banForTeam: "Ban for {team}",
+    favourite: "Favourite",
+    unfavourite: "Unfavourite",
+    preview: "Preview",
     search: "SEARCH",
     filters: "Filters",
     minimumGameCount7d: "Minimum game count (7d)",
@@ -103,7 +127,8 @@ const en = {
     placeUnownedChampionSuggestionsAt: "Place unowned champion suggestions at",
     showAdvancedWinrates: "Show advanced winrates",
     disableLeagueClientIntegration: "Disable league client integration",
-    syncChampionSelectionToLeagueClient: "Sync DraftGap selections to League client",
+    syncChampionSelectionToLeagueClient:
+        "Sync DraftGap selections to League client",
     favouriteBuildsSite: "Favourite builds site",
     bottom: "Bottom",
     inPlace: "In Place",
@@ -134,7 +159,8 @@ const en = {
     notNow: "Not now",
     import: "Import",
     success: "Success",
-    importedFavouriteChampions: "Successfully imported {amount} favourite champions.",
+    importedFavouriteChampions:
+        "Successfully imported {amount} favourite champions.",
     error: "Error",
     confirm: "Confirm",
     cancel: "Cancel",
@@ -147,7 +173,8 @@ const en = {
     noPickSelected: "No pick selected",
     noPickSelectedHelp:
         "Select a pick first by clicking on one in the draft or opponent tab.",
-    syncChampionSelectionFailed: "Failed to sync champion selection to the League client.",
+    syncChampionSelectionFailed:
+        "Failed to sync champion selection to the League client.",
     close: "Close",
     allyEstimatedWinrate: "Ally estimated winrate",
     opponentEstimatedWinrate: "Opponent estimated winrate",
@@ -155,7 +182,8 @@ const en = {
         "Click to lock the champion in this position, the current estimated position is highlighted",
     unlockRoleTooltip:
         "The champion is locked in this position, to choose an other position, click to unlock",
-    roleProbabilityTooltip: "The probability of this champion being played in this position",
+    roleProbabilityTooltip:
+        "The probability of this champion being played in this position",
     allyOverview: "Ally overview",
     opponentOverview: "Opponent overview",
     allyChampions: "Ally champions",
@@ -170,6 +198,8 @@ const en = {
     selectChampionToViewBuild: "Select a champion to view their build",
     updateAvailable: "Update available!",
     updateAvailableBody: "A new version of DraftGap is available.",
+    updateAvailableToastBody:
+        "A new version of DraftGap is available. The app will restart after updating.",
     update: "Update",
     desktopAppTitle: "DraftGap desktop app",
     desktopAppBody:
@@ -219,6 +249,28 @@ const zh: Record<keyof typeof en, string> = {
     ally: "己方",
     opponent: "敌方",
     pickNumber: "选择 {number}",
+    pickSlotLabel: "选择 {number}：{champion}",
+    bans: "禁用",
+    banNumber: "禁用 {number}",
+    banNumberChampion: "禁用 {number}：{champion}",
+    removeBan: "移除禁用",
+    roles: "位置",
+    pickrate: "选择率",
+    banValue: "禁用价值",
+    pickrateShort: "选择",
+    winrateShort: "胜率",
+    banRolesTooltip:
+        "禁用该英雄可以降低敌方胜率的位置，主要位置排在前面，其余列均针对主要位置",
+    banPickrateTooltip: "根据选择率估算，敌方在该位置选择此英雄的概率",
+    banWinrateTooltip: "敌方使用此英雄时的胜率，与其在该位置的预期胜率相比",
+    banValueTooltip:
+        "禁用此英雄预计降低的敌方胜率：综合考虑它相对其他候选英雄为阵容带来的优势，以及敌方选择它的概率",
+    banExpectedWinrateRemoved: "按位置统计禁用后预计降低的敌方胜率",
+    pickForTeam: "为{team}选择",
+    banForTeam: "为{team}禁用",
+    favourite: "收藏",
+    unfavourite: "取消收藏",
+    preview: "预览",
     search: "搜索",
     filters: "筛选",
     minimumGameCount7d: "最低对局数（7 天）",
@@ -360,13 +412,16 @@ const zh: Record<keyof typeof en, string> = {
     selectChampionToViewBuild: "选择一个英雄以查看出装",
     updateAvailable: "发现新版本！",
     updateAvailableBody: "DraftGap 有新版本可用。",
+    updateAvailableToastBody:
+        "DraftGap 有新版本可用。更新完成后应用将自动重启。",
     update: "更新",
     desktopAppTitle: "DraftGap 桌面应用",
     desktopAppBody:
         "DraftGap 桌面应用可以与英雄联盟客户端无缝集成。它会自动检测英雄选择阶段中的已选英雄，并同步更新阵容推演。",
     downloadForWindows: "下载 Windows 版",
     downloadForMac: "下载 Mac 版",
-    downloadLinksFailed: "加载下载链接失败。请前往 GitHub Releases 下载桌面应用。",
+    downloadLinksFailed:
+        "加载下载链接失败。请前往 GitHub Releases 下载桌面应用。",
     windowsWarning:
         "如果看到“Windows 已保护你的电脑”警告，可以通过 VirusTotal 检查后点击“更多信息”，再点击“仍要运行”。",
     macWarning:
@@ -390,7 +445,8 @@ const zh: Record<keyof typeof en, string> = {
     faqRiskLevel: "风险等级如何工作？",
     faqRiskLevelBody:
         "风险等级控制 DraftGap 对小样本数据的信任程度。风险越高，越可能推荐冷门组合或克制选择，但结果可靠性也可能更低。",
-    faqContact: "如果你还有其他问题、反馈、Bug 报告或功能建议，可以发送邮件到：",
+    faqContact:
+        "如果你还有其他问题、反馈、Bug 报告或功能建议，可以发送邮件到：",
 };
 
 const dictionaries = {
@@ -410,7 +466,8 @@ export function t(
             ? configOrLanguage
             : configOrLanguage.language;
     const dictionary =
-        dictionaries[language as keyof typeof dictionaries] ?? dictionaries.en_US;
+        dictionaries[language as keyof typeof dictionaries] ??
+        dictionaries.en_US;
     const template = dictionary[key] ?? dictionaries.en_US[key];
 
     return template.replace(/\{(\w+)\}/g, (_, name) =>

@@ -30,7 +30,7 @@ export const LolClientStatusBadge: Component<Props> = (props) => {
                     as="button"
                     onClick={() => props.setShowDownloadModal(true)}
                     theme="primary"
-                    class="hidden md:block hover:opacity-70 transition"
+                    class="hidden md:inline-flex hover:opacity-70 transition"
                 >
                     {t(config, "syncWithLeagueClient")}
                 </Badge>

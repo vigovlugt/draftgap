@@ -25,7 +25,7 @@ import {
     createImportFavouritePicksSuccessToast,
     createImportFavouritePicksToast,
 } from "../utils/toast";
-import { useDraft } from "./DraftContext";
+import { getPickedChampionKey, useDraft } from "./DraftContext";
 import { useMedia } from "../hooks/useMedia";
 import { useUser } from "./UserContext";
 import { LolalyticsRole } from "../../../dataset/src/lolalytics/roles";
@@ -95,10 +95,11 @@ export const createLolClientContext = () => {
         resetAll,
         allyTeam,
         opponentTeam,
-        bans,
-        setBans,
+        setTeamBans,
         setOwnedChampions,
         setPickChampionSideEffect,
+        selection,
+        selectNextPick,
     } = useDraft();
     const { isFavourite, setFavourite, config } = useUser();
 
@@ -134,6 +135,8 @@ export const createLolClientContext = () => {
             privacy: "",
         });
 
+    let lastSelectedBanActionId: number | undefined;
+
     const updateChampSelectSession = (
         session: LolChampSelectChampSelectSession,
         firstTime = false,
@@ -141,6 +144,15 @@ export const createLolClientContext = () => {
         const nextPick = session.actions
             .flat()
             .find((a) => a.type === "pick" && !a.completed);
+        const allyBansInProgress = session.actions
+            .flat()
+            .filter(
+                (a) => a.type === "ban" && a.isInProgress && a.isAllyAction,
+            );
+        const currentBan =
+            allyBansInProgress.find(
+                (a) => a.actorCellId === session.localPlayerCellId,
+            ) ?? allyBansInProgress[0];
 
         const getRole = (role: string) => {
             return {
@@ -165,7 +177,7 @@ export const createLolClientContext = () => {
 
             if (selection.championId) {
                 const championKey = selection.championId.toString();
-                if (teamPicks[index].championKey === championKey) {
+                if (getPickedChampionKey(teamPicks[index]) === championKey) {
                     return false;
                 }
                 const resetFilters =
@@ -186,7 +198,9 @@ export const createLolClientContext = () => {
                 ) {
                     championKey = selection.championPickIntent.toString();
                 }
-                if (teamPicks[index].hoverKey !== championKey) {
+                const pick = teamPicks[index];
+                const hoverKey = pick.hover ? pick.championKey : undefined;
+                if (hoverKey !== championKey) {
                     hoverChampion(team, index, championKey, role);
                 }
             }
@@ -208,23 +222,65 @@ export const createLolClientContext = () => {
             }
 
             // Handle bans
-            const bannedChampions = session.actions
+            // Place each ban in the slot of the player who banned it, like the client does
+            const getBannedChampions = (isAllyAction: boolean) => {
+                const teamSelections = isAllyAction
+                    ? session.myTeam
+                    : session.theirTeam;
+                const banActions = session.actions
+                    .flat()
+                    .filter(
+                        (a) =>
+                            a.type === "ban" && a.isAllyAction === isAllyAction,
+                    );
+                const bans: (string | undefined)[] = [];
+                banActions.forEach((a, actionIndex) => {
+                    if (!a.completed || a.championId <= 0) return;
+                    const playerIndex = teamSelections.findIndex(
+                        (s) => s.cellId === a.actorCellId,
+                    );
+                    const index =
+                        playerIndex !== -1 ? playerIndex : actionIndex;
+                    bans[index] = String(a.championId);
+                });
+                return bans;
+            };
+            setTeamBans("ally", getBannedChampions(true));
+            setTeamBans("opponent", getBannedChampions(false));
+
+            // Move selection to the next pick once all ally bans are done
+            const allyBansRemaining = session.actions
                 .flat()
-                .map((a) =>
-                    a.completed && a.type === "ban"
-                        ? String(a.championId)
-                        : null,
-                )
-                .filter(Boolean) as string[];
+                .some(
+                    (a) => a.type === "ban" && a.isAllyAction && !a.completed,
+                );
             if (
-                bannedChampions.length !== bans.length ||
-                bannedChampions.some((b, i) => b !== bans[i])
+                !currentBan &&
+                !allyBansRemaining &&
+                lastSelectedBanActionId !== undefined
             ) {
-                setBans(bannedChampions);
+                lastSelectedBanActionId = undefined;
+                draftChanged = true;
             }
 
-            // Set next pick if draft has changed
-            if (nextPick && draftChanged) {
+            if (currentBan) {
+                if (currentBan.id !== lastSelectedBanActionId) {
+                    lastSelectedBanActionId = currentBan.id;
+                    select("ally", undefined, {
+                        type: "ban",
+                        resetFilters: false,
+                    });
+                }
+            } else if (
+                selection.type === "ban" &&
+                !session.actions
+                    .flat()
+                    .some((a) => a.type === "ban" && !a.completed)
+            ) {
+                // All bans are placed, move from banning to picking
+                selectNextPick("ally", { resetFilters: false });
+            } else if (nextPick && draftChanged) {
+                // Set next pick if draft has changed
                 const nextPickTeamSelection = nextPick.isAllyAction
                     ? session.myTeam
                     : session.theirTeam;
@@ -235,11 +291,9 @@ export const createLolClientContext = () => {
                 // Only update next pick if ally
                 // Irritating to have it update when opponent picks
                 if (nextPick.isAllyAction) {
-                    select(
-                        nextPick.isAllyAction ? "ally" : "opponent",
-                        index,
-                        false,
-                    );
+                    select(nextPick.isAllyAction ? "ally" : "opponent", index, {
+                        resetFilters: false,
+                    });
                 }
             }
 
@@ -247,6 +301,7 @@ export const createLolClientContext = () => {
         });
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const checkImportFavourites = async () => {
         const DRAFTGAP_IMPORT_FAVOURITES_LAST_ASKED =
             "draftgap-import-favourites-last-asked";
@@ -314,7 +369,16 @@ export const createLolClientContext = () => {
         NodeJS.Timeout | undefined
     >();
 
-    setPickChampionSideEffect(() => async ({ team, index, championKey }) => {
+    const syncChampionSelection = async ({
+        team,
+        index,
+        championKey,
+    }: {
+        team: Team;
+        index: number;
+        championKey: string;
+        role: Role | undefined;
+    }) => {
         if (
             config.disableLeagueClientIntegration ||
             !config.syncChampionSelectionToLeagueClient ||
@@ -355,7 +419,9 @@ export const createLolClientContext = () => {
             console.error("Failed to sync champion selection", e);
             createErrorToast(config, t(config, "syncChampionSelectionFailed"));
         }
-    });
+    };
+
+    setPickChampionSideEffect(() => syncChampionSelection);
 
     const startLolClientIntegration = () => {
         if (!isDesktop) return;
@@ -373,7 +439,8 @@ export const createLolClientContext = () => {
                 const session = await getChampSelectSession();
                 if (session == null) {
                     if (clientState() !== ClientState.MainMenu) {
-                        setBans([]);
+                        setTeamBans("ally", []);
+                        setTeamBans("opponent", []);
                         setOwnedChampions(new Set<string>());
                     }
 
@@ -382,9 +449,10 @@ export const createLolClientContext = () => {
                     batch(() => {
                         if (clientState() !== ClientState.InChampSelect) {
                             updateUnownedChampions();
-                            checkImportFavourites();
+                            // Disabled: favourites import prompt repeats, likely because WebView2 drops recent localStorage writes.
+                            // checkImportFavourites();
                             resetAll();
-                            setBans([]);
+                            lastSelectedBanActionId = undefined;
                         }
 
                         updateChampSelectSession(

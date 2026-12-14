@@ -4,11 +4,14 @@ import { For, JSX, Show, createMemo } from "solid-js";
 import { cn } from "../../utils/style";
 import { useUser } from "../../contexts/UserContext";
 import { t } from "../../utils/i18n";
+import { ContextMenu, ContextMenuTrigger } from "./ContextMenu";
 
 interface Props<T> {
     table: TanstackTable<T>;
-    onClickRow?: (row: Row<T>) => void;
+    onClickRow?: (row: Row<T>, e: MouseEvent | KeyboardEvent) => void;
     rowClassName?: (row: Row<T>) => string;
+    /** Context menu content (e.g. a `ContextMenuContent`) shown on right click of a row. */
+    rowContextMenu?: (row: Row<T>) => JSX.Element;
 }
 
 export function Table<T>(props: Props<T> & JSX.HTMLAttributes<HTMLDivElement>) {
@@ -48,7 +51,7 @@ export function Table<T>(props: Props<T> & JSX.HTMLAttributes<HTMLDivElement>) {
             <table
                 class="min-w-full text-base sm:text-lg xl:text-xl"
                 classList={{
-                    "divide-y divide-neutral-700": rows.length > 0,
+                    "divide-y divide-neutral-700": rows().length > 0,
                 }}
             >
                 <thead class="bg-neutral-900 sticky top-0 z-1">
@@ -124,67 +127,73 @@ export function Table<T>(props: Props<T> & JSX.HTMLAttributes<HTMLDivElement>) {
                             .filter((r: any) => r)}
                     >
                         {(row) => (
-                            <tr
-                                class="transition duration-200 ease-out group/row"
-                                classList={{
-                                    "hover:bg-neutral-800": Boolean(
-                                        props.onClickRow,
-                                    ),
-                                    [props.rowClassName?.(row) ?? ""]: true,
-                                }}
-                                onClick={() => props.onClickRow?.(row)}
-                                tabindex={props.onClickRow ? 0 : undefined}
-                                onSubmit={() => props.onClickRow?.(row)}
-                                onKeyDown={(e) => {
-                                    if (e.key === "Enter") {
-                                        props.onClickRow?.(row);
-                                    }
-                                }}
-                            >
-                                <For each={row.getVisibleCells()}>
-                                    {(cell, i) => (
-                                        <td
-                                            class={cn(
-                                                "whitespace-nowrap py-2 px-2 group/cell transition-colors sm:py-3",
-                                                {
-                                                    "pl-4": i() === 0,
-                                                    "pr-4":
-                                                        i() ===
-                                                        row.getVisibleCells()
-                                                            .length -
-                                                            1,
-                                                    "hover:bg-neutral-800 cursor-default":
-                                                        Boolean(
-                                                            (
-                                                                cell.column
-                                                                    .columnDef
-                                                                    .meta as any
-                                                            )?.onClickCell,
-                                                        ),
-                                                },
-                                                (
-                                                    cell.column.columnDef
-                                                        .meta as any
-                                                )?.cellClass,
-                                            )}
-                                            onClick={(e) =>
-                                                (
-                                                    cell.column.columnDef
-                                                        .meta as any
-                                                )?.onClickCell?.(
-                                                    e,
+                            <ContextMenu>
+                                <ContextMenuTrigger
+                                    as="tr"
+                                    disabled={!props.rowContextMenu}
+                                    class="transition duration-200 ease-out group/row"
+                                    classList={{
+                                        "hover:bg-neutral-800": Boolean(
+                                            props.onClickRow,
+                                        ),
+                                        [props.rowClassName?.(row) ?? ""]: true,
+                                    }}
+                                    onClick={(e) => props.onClickRow?.(row, e)}
+                                    tabindex={props.onClickRow ? 0 : undefined}
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter") {
+                                            props.onClickRow?.(row, e);
+                                        }
+                                    }}
+                                >
+                                    <For each={row.getVisibleCells()}>
+                                        {(cell, i) => (
+                                            <td
+                                                class={cn(
+                                                    "whitespace-nowrap py-2 px-2 group/cell transition-colors sm:py-3",
+                                                    {
+                                                        "pl-4": i() === 0,
+                                                        "pr-4":
+                                                            i() ===
+                                                            row.getVisibleCells()
+                                                                .length -
+                                                                1,
+                                                        "hover:bg-neutral-800 cursor-default":
+                                                            Boolean(
+                                                                (
+                                                                    cell.column
+                                                                        .columnDef
+                                                                        .meta as any
+                                                                )?.onClickCell,
+                                                            ),
+                                                    },
+                                                    (
+                                                        cell.column.columnDef
+                                                            .meta as any
+                                                    )?.cellClass,
+                                                )}
+                                                onClick={(e) =>
+                                                    (
+                                                        cell.column.columnDef
+                                                            .meta as any
+                                                    )?.onClickCell?.(
+                                                        e,
+                                                        cell.getContext(),
+                                                    )
+                                                }
+                                            >
+                                                {flexRender(
+                                                    cell.column.columnDef.cell,
                                                     cell.getContext(),
-                                                )
-                                            }
-                                        >
-                                            {flexRender(
-                                                cell.column.columnDef.cell,
-                                                cell.getContext(),
-                                            )}
-                                        </td>
-                                    )}
-                                </For>
-                            </tr>
+                                                )}
+                                            </td>
+                                        )}
+                                    </For>
+                                </ContextMenuTrigger>
+                                <Show when={props.rowContextMenu}>
+                                    {props.rowContextMenu!(row)}
+                                </Show>
+                            </ContextMenu>
                         )}
                     </For>
                     <Show when={paddingBottom() > 0}>

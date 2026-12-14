@@ -1,4 +1,9 @@
-import { check, exclamationCircle, star } from "solid-heroicons/outline";
+import {
+    arrowDownTray,
+    check,
+    exclamationCircle,
+    star,
+} from "solid-heroicons/outline";
 import toast from "solid-toast";
 import { Toast } from "../components/common/Toast";
 import { DraftGapConfig } from "@draftgap/core/src/models/user/Config";
@@ -70,4 +75,31 @@ export const createMustSelectToast = (config: DraftGapConfig) => {
             duration: 3000,
         },
     );
+};
+
+export const createUpdateAvailableToast = (
+    onSubmit: () => void,
+    {
+        title = "Update available",
+        content = "A new version of DraftGap is available. The app will restart after updating.",
+        dismissText = "Later",
+        okText = "Update",
+    }: {
+        title?: string;
+        content?: string;
+        dismissText?: string;
+        okText?: string;
+    } = {},
+) => {
+    return toast.custom((t) => (
+        <Toast
+            t={t}
+            icon={arrowDownTray}
+            title={title}
+            content={content}
+            dismissText={dismissText}
+            okText={okText}
+            onSubmit={onSubmit}
+        />
+    ));
 };
