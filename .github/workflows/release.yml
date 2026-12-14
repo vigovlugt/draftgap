@@ -14,7 +14,7 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                platform: [macos-latest, windows-latest] # ubuntu-20.04,
+                platform: [windows-latest]
         runs-on: ${{ matrix.platform }}
         steps:
             - name: Checkout repository
@@ -48,13 +48,11 @@ jobs:
               uses: tauri-apps/tauri-action@v0
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                  TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-                  TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
                   VITE_GA_TAG: "G-967XTGK665"
               with:
                   tagName: ${{ github.ref_name }} # This only works if your workflow triggers on new tags.
                   releaseName: "DraftGap v__VERSION__" # tauri-action replaces \_\_VERSION\_\_ with the app version.
-                  releaseBody: "# Download DraftGap\n[Windows](https://github.com/vigovlugt/draftgap/releases/download/v__VERSION__/DraftGap___VERSION___x64_en-US.msi)\n[Mac](https://github.com/vigovlugt/draftgap/releases/download/v__VERSION__/DraftGap.app.tar.gz)"
+                  releaseBody: "# Download DraftGap\n[Windows MSI](https://github.com/${{ github.repository }}/releases/download/v__VERSION__/DraftGap___VERSION___x64_en-US.msi)\n[Windows Setup](https://github.com/${{ github.repository }}/releases/download/v__VERSION__/DraftGap___VERSION___x64-setup.exe)"
                   projectPath: apps/frontend
                   tauriScript: bun run tauri
 

@@ -7,9 +7,10 @@ import { TeamOptions, TeamOptionsContextMenuContent } from "./TeamOptions";
 import { ContextMenu, ContextMenuTrigger } from "../common/ContextMenu";
 import { BanRow } from "./BanRow";
 import { tooltip } from "../../directives/tooltip";
-import { capitalize } from "../../utils/strings";
 import { getRatingClass } from "../../utils/rating";
 import { useDraftAnalysis } from "../../contexts/DraftAnalysisContext";
+import { useUser } from "../../contexts/UserContext";
+import { t, teamName } from "../../utils/i18n";
 import { cn } from "../../utils/style";
 // eslint-disable-next-line
 tooltip;
@@ -25,6 +26,7 @@ export function TeamSidebar(props: IProps) {
         allyDamageDistribution,
         opponentDamageDistribution,
     } = useDraftAnalysis();
+    const { config } = useUser();
 
     const hasDamageDistribution = () => {
         const distribution =
@@ -57,15 +59,16 @@ export function TeamSidebar(props: IProps) {
                     class="peer/header flex-1 flex justify-center items-center bg-[#141414]"
                 >
                     <span
-                        class="text-[2.5rem] text-center leading-tight"
+                        class="text-[1.75rem] text-center leading-tight sm:text-[2rem] xl:text-[2.5rem]"
                         // @ts-ignore
                         use:tooltip={{
-                            content: (
-                                <>{capitalize(props.team)} estimated winrate</>
-                            ),
+                            content:
+                                props.team === "ally"
+                                    ? t(config, "allyEstimatedWinrate")
+                                    : t(config, "opponentEstimatedWinrate"),
                         }}
                     >
-                        {props.team.toUpperCase()}
+                        {teamName(config, props.team)}
                         <br />
                         <CountUp
                             value={rating() ? ratingToWinrate(rating()!) : 0.5}
@@ -86,7 +89,7 @@ export function TeamSidebar(props: IProps) {
             </For>
             <div class="shrink-0 flex items-center justify-center gap-2 px-2 py-2 border-t border-neutral-700">
                 <span class="uppercase text-lg leading-none text-neutral-400">
-                    Bans
+                    {t(config, "bans")}
                 </span>
                 <BanRow team={props.team} class="min-w-0" />
             </div>

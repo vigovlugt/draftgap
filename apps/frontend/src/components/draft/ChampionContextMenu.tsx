@@ -11,7 +11,7 @@ import { Team } from "@draftgap/core/src/models/Team";
 import { useDraft } from "../../contexts/DraftContext";
 import { useDataset } from "../../contexts/DatasetContext";
 import { useUser } from "../../contexts/UserContext";
-import { championName } from "../../utils/i18n";
+import { championName, t, teamName } from "../../utils/i18n";
 import { linkByStatsSite } from "../../utils/sites";
 import { ContextMenuContent } from "../common/ContextMenu";
 import {
@@ -71,28 +71,44 @@ export function ChampionContextMenuContent(props: Props) {
                         onSelect={() => pickFor("ally")}
                     >
                         <DropdownMenuIcon path={userPlus} />
-                        <span>Pick for ally</span>
+                        <span>
+                            {t(config, "pickForTeam", {
+                                team: teamName(config, "ally"),
+                            })}
+                        </span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                         disabled={!canPick("opponent") || isPicked()}
                         onSelect={() => pickFor("opponent")}
                     >
                         <DropdownMenuIcon path={userPlus} />
-                        <span>Pick for opponent</span>
+                        <span>
+                            {t(config, "pickForTeam", {
+                                team: teamName(config, "opponent"),
+                            })}
+                        </span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                         disabled={!canBan("ally") || isBanned()}
                         onSelect={() => addBan("ally", props.championKey)}
                     >
                         <DropdownMenuIcon path={noSymbol} />
-                        <span>Ban for ally</span>
+                        <span>
+                            {t(config, "banForTeam", {
+                                team: teamName(config, "ally"),
+                            })}
+                        </span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                         disabled={!canBan("opponent") || isBanned()}
                         onSelect={() => addBan("opponent", props.championKey)}
                     >
                         <DropdownMenuIcon path={noSymbol} />
-                        <span>Ban for opponent</span>
+                        <span>
+                            {t(config, "banForTeam", {
+                                team: teamName(config, "opponent"),
+                            })}
+                        </span>
                     </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
@@ -108,7 +124,9 @@ export function ChampionContextMenuContent(props: Props) {
                     >
                         <DropdownMenuIcon path={star} />
                         <span>
-                            {favourite() ? "Unfavourite" : "Favourite"}
+                            {favourite()
+                                ? t(config, "unfavourite")
+                                : t(config, "favourite")}
                         </span>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
@@ -128,7 +146,7 @@ export function ChampionContextMenuContent(props: Props) {
                     <Show when={props.onAnalysis}>
                         <DropdownMenuItem onSelect={() => props.onAnalysis!()}>
                             <DropdownMenuIcon path={presentationChartLine} />
-                            <span>Preview</span>
+                            <span>{t(config, "preview")}</span>
                         </DropdownMenuItem>
                     </Show>
                 </DropdownMenuGroup>

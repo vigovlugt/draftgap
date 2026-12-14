@@ -5,7 +5,7 @@ import { Team } from "@draftgap/core/src/models/Team";
 import { useDraft } from "../../contexts/DraftContext";
 import { useDataset } from "../../contexts/DatasetContext";
 import { useUser } from "../../contexts/UserContext";
-import { championName } from "../../utils/i18n";
+import { championName, t } from "../../utils/i18n";
 import { cn } from "../../utils/style";
 import {
     DropdownMenu,
@@ -70,8 +70,16 @@ function BanSlot(props: { team: Team; index: number }) {
                         role="button"
                         aria-label={
                             champion()
-                                ? `Ban ${props.index + 1}: ${champion()!.name}`
-                                : `Ban ${props.index + 1}`
+                                ? t(config, "banNumberChampion", {
+                                      number: props.index + 1,
+                                      champion: championName(
+                                          champion()!,
+                                          config,
+                                      ),
+                                  })
+                                : t(config, "banNumber", {
+                                      number: props.index + 1,
+                                  })
                         }
                         class="relative w-full aspect-square rounded-sm overflow-hidden border border-neutral-700 bg-neutral-900 flex items-center justify-center hover:border-neutral-500 transition-colors duration-150"
                         classList={{
@@ -101,7 +109,7 @@ function BanSlot(props: { team: Team; index: number }) {
                                 src={`https://ddragon.leagueoflegends.com/cdn/${
                                     dataset()!.version
                                 }/img/champion/${champion()!.id}.png`}
-                                alt={champion()!.name}
+                                alt={championName(champion()!, config)}
                                 class="absolute inset-0 w-full h-full object-cover scale-110"
                                 style={{ filter: "grayscale(1)" }}
                             />
@@ -125,7 +133,7 @@ function BanSlot(props: { team: Team; index: number }) {
                             onSelect={() => resetBan(props.team, props.index)}
                         >
                             <DropdownMenuIcon path={trash} />
-                            <span>Remove ban</span>
+                            <span>{t(config, "removeBan")}</span>
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
@@ -141,7 +149,7 @@ function BanSlot(props: { team: Team; index: number }) {
                     onSelect={() => resetBan(props.team, props.index)}
                 >
                     <DropdownMenuIcon path={trash} />
-                    <span>Remove ban</span>
+                    <span>{t(config, "removeBan")}</span>
                 </DropdownMenuItem>
             </ContextMenuContent>
         </ContextMenu>

@@ -13,7 +13,7 @@
     },
     "apps/dataset": {
       "name": "@draftgap/dataset",
-      "version": "3.3.0",
+      "version": "3.3.2",
       "dependencies": {
         "@aws-sdk/client-s3": "^3.980.0",
         "@draftgap/core": "workspace:*",
@@ -27,7 +27,7 @@
     },
     "apps/frontend": {
       "name": "@draftgap/frontend",
-      "version": "3.3.0",
+      "version": "3.3.2",
       "dependencies": {
         "@draftgap/core": "workspace:*",
         "@kobalte/core": "^0.13.11",
@@ -35,7 +35,7 @@
         "@octokit/rest": "^22.0.1",
         "@popperjs/core": "^2.11.8",
         "@tanstack/solid-query": "^5.90.23",
-        "@tanstack/solid-query-persist-client": "5.90.23",
+        "@tanstack/solid-query-persist-client": "^5.90.23",
         "@tanstack/solid-table": "^8.21.3",
         "@tanstack/solid-virtual": "3.13.18",
         "@tauri-apps/api": "^2.9.1",
@@ -79,7 +79,7 @@
     },
     "packages/core": {
       "name": "@draftgap/core",
-      "version": "3.3.0",
+      "version": "3.3.2",
       "dependencies": {
         "@tanstack/query-core": "^5.90.20",
       },

@@ -1,11 +1,14 @@
 import { For } from "solid-js";
 import { getPickedChampionKey, useDraft } from "../../contexts/DraftContext";
 import { Team } from "@draftgap/core/src/models/Team";
+import { useUser } from "../../contexts/UserContext";
+import { teamName } from "../../utils/i18n";
 
 const TEAMS = ["ally", "opponent"] as const;
 
 export function TeamSelector() {
     const { selection, select, allyTeam, opponentTeam, bans } = useDraft();
+    const { config } = useUser();
 
     function selectTeam(team: Team) {
         select(team, undefined, { type: selection.type });
@@ -35,7 +38,7 @@ export function TeamSelector() {
                         onClick={() => selectTeam(team)}
                         disabled={isTeamFull(team)}
                     >
-                        {team}
+                        {teamName(config, team)}
                     </button>
                 )}
             </For>

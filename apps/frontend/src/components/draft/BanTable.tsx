@@ -8,12 +8,13 @@ import {
 } from "@tanstack/solid-table";
 import { createSignal, For, JSXElement, Show } from "solid-js";
 import { BanRoleThreat, BanSuggestion } from "@draftgap/core/src/draft/bans";
-import { displayNameByRole, Role } from "@draftgap/core/src/models/Role";
+import { Role } from "@draftgap/core/src/models/Role";
 import { useDraft } from "../../contexts/DraftContext";
 import { useDataset } from "../../contexts/DatasetContext";
 import { useDraftFilters } from "../../contexts/DraftFiltersContext";
 import { useDraftSuggestions } from "../../contexts/DraftSuggestionsContext";
 import { useUser } from "../../contexts/UserContext";
+import { roleName, t } from "../../utils/i18n";
 import { createTableKeyboardNavigation } from "../../hooks/createTableKeyboardNavigation";
 import { championMatchesSearch } from "../../utils/search";
 import { focusSearch } from "./Search";
@@ -53,24 +54,30 @@ function HeaderWithTooltip(props: { label: string; tooltip: JSXElement }) {
 }
 
 function ThreatBreakdown(props: { threats: BanRoleThreat[] }) {
+    const { config } = useUser();
+
     return (
         <div class="flex flex-col gap-1 text-base normal-case">
             <span class="text-neutral-400">
-                Expected enemy winrate removed by role
+                {t(config, "banExpectedWinrateRemoved")}
             </span>
             <For each={props.threats}>
-                {(t) => (
+                {(threat) => (
                     <div class="flex items-center gap-2">
-                        <RoleIcon role={t.role} class="h-5" />
-                        <span class="w-20">{displayNameByRole[t.role]}</span>
+                        <RoleIcon role={threat.role} class="h-5" />
+                        <span class="w-20">
+                            {roleName(config, threat.role)}
+                        </span>
                         <span class="w-24 text-neutral-400">
-                            {formatPercentage(t.probability, 1)}% pick
+                            {formatPercentage(threat.probability, 1)}%{" "}
+                            {t(config, "pickrateShort")}
                         </span>
-                        <span class={`w-20 ${pointsClass(t.delta)}`}>
-                            {formatPoints(t.delta)} WR
+                        <span class={`w-20 ${pointsClass(threat.delta)}`}>
+                            {formatPoints(threat.delta)}{" "}
+                            {t(config, "winrateShort")}
                         </span>
-                        <span class={pointsClass(Math.max(0, t.threat))}>
-                            {formatPoints(Math.max(0, t.threat))}
+                        <span class={pointsClass(Math.max(0, threat.threat))}>
+                            {formatPoints(Math.max(0, threat.threat))}
                         </span>
                     </div>
                 )}
@@ -137,13 +144,13 @@ export default function BanTable() {
 
     const mainThreat = (suggestion: BanSuggestion) => suggestion.threats[0]!;
 
-    const columns: ColumnDef<BanSuggestion>[] = [
+    const columns: () => ColumnDef<BanSuggestion>[] = () => [
         {
             id: "role",
             header: () => (
                 <HeaderWithTooltip
-                    label="Roles"
-                    tooltip="Roles in which banning this champion removes enemy winrate, main role first. The other columns are for the main role"
+                    label={t(config, "roles")}
+                    tooltip={t(config, "banRolesTooltip")}
                 />
             ),
             accessorFn: (suggestion) => mainThreat(suggestion).role,
@@ -159,7 +166,7 @@ export default function BanTable() {
         },
         {
             id: "champion",
-            header: "Champion",
+            header: t(config, "champion"),
             accessorFn: (suggestion) => suggestion.championKey,
             cell: (info) => (
                 <ChampionCell championKey={info.getValue<string>()} />
@@ -175,8 +182,8 @@ export default function BanTable() {
             id: "pickrate",
             header: () => (
                 <HeaderWithTooltip
-                    label="Pickrate"
-                    tooltip="Chance the enemy picks this champion in this role, based on pickrate"
+                    label={t(config, "pickrate")}
+                    tooltip={t(config, "banPickrateTooltip")}
                 />
             ),
             accessorFn: (suggestion) => mainThreat(suggestion).probability,
@@ -190,8 +197,8 @@ export default function BanTable() {
             id: "delta",
             header: () => (
                 <HeaderWithTooltip
-                    label="Winrate"
-                    tooltip="Enemy winrate with this champion compared to their expected winrate in this role"
+                    label={t(config, "winrate")}
+                    tooltip={t(config, "banWinrateTooltip")}
                 />
             ),
             accessorFn: (suggestion) => mainThreat(suggestion).delta,
@@ -208,8 +215,8 @@ export default function BanTable() {
             id: "score",
             header: () => (
                 <HeaderWithTooltip
-                    label="Ban value"
-                    tooltip="Expected enemy winrate removed by banning this champion: how much better it does in this draft than their alternatives, weighted by how likely they pick it"
+                    label={t(config, "banValue")}
+                    tooltip={t(config, "banValueTooltip")}
                 />
             ),
             accessorFn: (suggestion) => suggestion.score,
@@ -240,7 +247,9 @@ export default function BanTable() {
         get data() {
             return filteredSuggestions();
         },
-        columns,
+        get columns() {
+            return columns();
+        },
         state: {
             get sorting() {
                 return sorting();
@@ -253,7 +262,7 @@ export default function BanTable() {
 
     function ban(row: Row<BanSuggestion>, e: MouseEvent | KeyboardEvent) {
         if (!selection.team) {
-            createMustSelectToast();
+            createMustSelectToast(config);
             return;
         }
 

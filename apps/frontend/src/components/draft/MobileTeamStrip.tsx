@@ -8,6 +8,8 @@ import {
 } from "../../contexts/DraftContext";
 import { useDraftAnalysis } from "../../contexts/DraftAnalysisContext";
 import { useDataset } from "../../contexts/DatasetContext";
+import { useUser } from "../../contexts/UserContext";
+import { championName, t, teamName } from "../../utils/i18n";
 import { getRatingClass } from "../../utils/rating";
 import { RoleIcon } from "../icons/roles/RoleIcon";
 import { CountUp } from "../CountUp";
@@ -25,6 +27,7 @@ function MobilePickSlot(props: { team: Team; index: number }) {
     const { allyTeamComp, opponentTeamComp, analyzeHovers } =
         useDraftAnalysis();
     const { dataset } = useDataset();
+    const { config } = useUser();
     const [menuOpen, setMenuOpen] = createSignal(false);
 
     const pick = () =>
@@ -59,6 +62,19 @@ function MobilePickSlot(props: { team: Team; index: number }) {
                     <DropdownMenuTrigger
                         as="div"
                         role="button"
+                        aria-label={
+                            champion()
+                                ? t(config, "pickSlotLabel", {
+                                      number: props.index + 1,
+                                      champion: championName(
+                                          champion()!,
+                                          config,
+                                      ),
+                                  })
+                                : t(config, "pickNumber", {
+                                      number: props.index + 1,
+                                  })
+                        }
                         class="relative w-full aspect-square rounded-sm overflow-hidden border border-neutral-700 bg-neutral-900 flex items-center justify-center"
                         classList={{
                             "border-white!": isSelected(),
@@ -80,7 +96,7 @@ function MobilePickSlot(props: { team: Team; index: number }) {
                                 src={`https://ddragon.leagueoflegends.com/cdn/${
                                     dataset()!.version
                                 }/img/champion/${champion()!.id}.png`}
-                                alt={champion()!.name}
+                                alt={championName(champion()!, config)}
                                 class="absolute inset-0 w-full h-full object-cover scale-110"
                                 classList={{
                                     "animate-pulse": pick().hover,
@@ -113,6 +129,7 @@ function MobilePickSlot(props: { team: Team; index: number }) {
 
 function MobileTeamRow(props: { team: Team }) {
     const { allyDraftAnalysis, opponentDraftAnalysis } = useDraftAnalysis();
+    const { config } = useUser();
 
     const rating = () =>
         props.team === "ally"
@@ -127,7 +144,9 @@ function MobileTeamRow(props: { team: Team }) {
                     as="div"
                     class="flex flex-col w-12 shrink-0 leading-tight uppercase"
                 >
-                    <span class="text-xs text-neutral-400">{props.team}</span>
+                    <span class="text-xs text-neutral-400">
+                        {teamName(config, props.team)}
+                    </span>
                     <CountUp
                         value={rating() ? ratingToWinrate(rating()!) : 0.5}
                         formatFn={(value) => (value * 100).toFixed(1)}

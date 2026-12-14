@@ -21,6 +21,7 @@ import { LolClientStatusBadge } from "./components/draft/LolClientStatusBadge";
 import { useLolClient } from "./contexts/LolClientContext";
 import { FilterMenu } from "./components/draft/FilterMenu";
 import { formatDistance } from "date-fns";
+import { zhCN } from "date-fns/locale";
 import { ViewTabs } from "./components/common/ViewTabs";
 import { BuildsView } from "./components/views/builds/BuildsView";
 import { useDraftView } from "./contexts/DraftViewContext";
@@ -42,6 +43,7 @@ import { buttonVariants } from "./components/common/Button";
 import { cn } from "./utils/style";
 import { formatPatch } from "./utils/strings";
 import { LanguageDropdownMenu } from "./components/LanguageMenu";
+import { t } from "./utils/i18n";
 
 const App: Component = () => {
     const { config } = useUser();
@@ -71,6 +73,7 @@ const App: Component = () => {
         dataset()
             ? formatDistance(new Date(dataset()!.date), new Date(), {
                   addSuffix: true,
+                  locale: config.language === "zh_CN" ? zhCN : undefined,
               })
             : "";
 
@@ -85,8 +88,7 @@ const App: Component = () => {
                 <Switch>
                     <Match when={isError()}>
                         <div class="flex justify-center items-center h-full text-2xl text-red-500">
-                            An unexpected error occurred. Please try again
-                            later.
+                            {t(config, "unexpectedError")}
                         </div>
                     </Match>
                     <Match when={!isLoaded()}>
@@ -95,21 +97,30 @@ const App: Component = () => {
                         </div>
                     </Match>
                     <Match when={isLoaded()}>
-                        <Dialog
-                            open={showAnalysisPick()}
-                            onOpenChange={(open) => {
-                                if (!open) setAnalysisPick(undefined);
-                            }}
-                        >
-                            <ChampionDraftAnalysisDialog
-                                championKey={analysisPick()!.championKey}
-                                team={analysisPick()!.team}
-                                openChampionDraftAnalysisModal={(
-                                    team,
-                                    championKey,
-                                ) => setAnalysisPick({ team, championKey })}
-                            />
-                        </Dialog>
+                        <Show when={showAnalysisPick() && analysisPick()}>
+                            {(pick) => (
+                                <Dialog
+                                    open={showAnalysisPick()}
+                                    onOpenChange={(open) => {
+                                        if (!open) setAnalysisPick(undefined);
+                                    }}
+                                >
+                                    <ChampionDraftAnalysisDialog
+                                        championKey={pick().championKey}
+                                        team={pick().team}
+                                        openChampionDraftAnalysisModal={(
+                                            team,
+                                            championKey,
+                                        ) =>
+                                            setAnalysisPick({
+                                                team,
+                                                championKey,
+                                            })
+                                        }
+                                    />
+                                </Dialog>
+                            )}
+                        </Show>
                         <div class="flex flex-col min-h-full flex-1">
                             <ViewTabs
                                 tabs={viewTabs()}
@@ -175,10 +186,10 @@ const App: Component = () => {
 
     const viewTabs = () =>
         [
-            { label: "Draft", value: "draft" },
-            { label: "Draft Analysis", value: "analysis" },
+            { label: t(config, "draft"), value: "draft" },
+            { label: t(config, "draftAnalysis"), value: "analysis" },
             ...(config.enableBetaFeatures
-                ? ([{ label: "Builds", value: "builds" }] as const)
+                ? ([{ label: t(config, "builds"), value: "builds" }] as const)
                 : []),
         ] as const;
 
@@ -199,8 +210,14 @@ const App: Component = () => {
                 </h1>
                 <div class="flex items-center gap-4">
                     <div class="text-xs text-neutral-400 hidden md:flex flex-col text-right uppercase">
-                        <span>Patch {formatPatch(dataset()?.version)}</span>
-                        <span>Last updated {timeAgo()}</span>
+                        <span>
+                            {t(config, "patch", {
+                                version: formatPatch(dataset()?.version),
+                            })}
+                        </span>
+                        <span>
+                            {t(config, "lastUpdated", { time: timeAgo() })}
+                        </span>
                     </div>
                     <Dialog
                         open={showDownloadModal()}
@@ -271,7 +288,7 @@ const App: Component = () => {
                                 }
                             >
                                 {tab.value === "analysis"
-                                    ? "Analysis"
+                                    ? t(config, "analysis")
                                     : tab.label}
                             </button>
                         )}
