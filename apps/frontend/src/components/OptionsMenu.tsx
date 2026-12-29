@@ -20,6 +20,7 @@ import {
 } from "./common/DropdownMenu";
 import { cn } from "../utils/style";
 import { buttonVariants } from "./common/Button";
+import GitHubIcon from "./icons/GitHubIcon";
 
 type Props = {
     setShowSettings: (show: boolean) => void;
@@ -71,6 +72,16 @@ export const OptionsDropdownMenu: Component<Props> = (props) => {
                         >
                             <DropdownMenuIcon path={globeAlt} />
                             <span>LeagueOfItems</span>
+                        </a>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                        <a
+                            href="https://github.com/vigovlugt/draftgap"
+                            target="_blank"
+                            class="flex items-center"
+                        >
+                            <GitHubIcon class="mr-3 h-5 w-5 text-neutral-400" />
+                            <span>GitHub</span>
                         </a>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
