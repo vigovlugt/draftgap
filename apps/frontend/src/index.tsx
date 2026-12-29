@@ -1,5 +1,6 @@
 /* @refresh reload */
 import { render } from "solid-js/web";
+import { isTauri } from "@tauri-apps/api/core";
 
 import "./index.css";
 import App from "./App";
@@ -24,6 +25,7 @@ import { DatasetProvider } from "./contexts/DatasetContext";
 import { DraftFiltersProvider } from "./contexts/DraftFiltersContext";
 import { ExtraDraftAnalysisProvider } from "./contexts/ExtraDraftAnalysisContext";
 
+document.documentElement.classList.toggle("desktop", isTauri());
 setupMobileVH();
 setupAnalytics();
 

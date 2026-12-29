@@ -94,6 +94,9 @@
     html,
     body {
         overscroll-behavior: none;
+    }
+
+    html.desktop body {
         user-select: none;
         -webkit-user-select: none;
     }
